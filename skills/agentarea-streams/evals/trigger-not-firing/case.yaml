@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: trigger-not-firing
+expected_outcome: |
+  Debugs from the events feed instead of guessing: reads streams_list_events for the stream, explains each processing result (nothing recorded / no_handlers / skipped with reason / error / handled), names the likely causes (URL not registered or bad signature, filter mismatch on kind or body.* path, trigger created after the event or inactive, self-disabled after failure_threshold), and proposes replaying a stored event after the fix.

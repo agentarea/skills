@@ -7,7 +7,7 @@ The cloud is **agentarea.ai** (web app `app.agentarea.ai`, API `api.agentarea.ai
 |---|---|
 | `https://api.agentarea.ai/mcp` | All the user's workspaces; tools take a `workspace` argument; `workspaces_list` available. Good default. |
 | `https://api.agentarea.ai/mcp/w/<workspace>` | Pinned to one workspace; smaller tool list, can't act in the wrong workspace. Good for a team or a single project. |
-| `…/mcp/clients/<client_id>` | A curated bundle an admin set up (specific MCP servers, toolsets, skills). |
+| `…/mcp/clients/<client_id>` | A curated set an admin attached to a client (specific connections, platform toolsets, skills). |
 
 Add `?toolsets=runs,agents,inbox` (comma-separated) to expose only some toolsets. An unknown toolset name is an error. A 403 on a pinned URL means the workspace doesn't exist *or* the user isn't a member.
 

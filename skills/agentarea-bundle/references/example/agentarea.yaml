@@ -1,5 +1,5 @@
 name: corner-bikes
-schema_version: 1
+schema_version: 2
 display_name: Corner Bikes
 description: The shop's agents, one folder per function; connections in connections/
 setup:
@@ -7,7 +7,7 @@ setup:
 defaults:
   model: ${setup.model}
   limits: {monthly_usd: 20, run_usd: 1}
-agents:    {include: ./*/agents/*.md}
-mcp:       {include: ./*/mcp/*.yaml}
-policies:  {include: ./*/policies/*.yaml}
-schedules: {include: ./*/schedules/*.md}
+agents:      {include: ./*/agents/*.md}
+connections: {include: ./*/mcp/*.yaml}
+policies:    {include: ./*/policies/*.yaml}
+schedules:   {include: ./*/schedules/*.md}
