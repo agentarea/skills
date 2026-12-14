@@ -14,7 +14,7 @@ One Markdown file per agent: the front matter is its configuration, the body its
 | `reasoning_effort` / `reasoning_max_tokens` | A reasoning level the model lists, or a token budget; not both. Falls back to `defaults`. |
 | `client` | Id of a registered Codex / Claude Code client. Its runner runs this agent's tasks (below). |
 | `toolsets` | Built-in toolsets: `agentarea/web`, `agentarea/shell`, `agentarea/files`, `agentarea/context`, `agentarea/media`, `agentarea/runs` (read other agents' runs), `agentarea/llm` (call other models), `agentarea/connections` (manage connections) and others the workspace offers. An unknown name blocks the plan. An entry is a name, or a mapping with settings (below). |
-| `connections` | Keys of connections of this bundle: MCP servers and API connections alike (created or `existing: true`). v1's `mcp` and `openapi` fields are refused ("unknown agent field"). |
+| `connections` | Keys of connections of this bundle: MCP servers and API connections alike (created or `existing: true`). |
 | `skills` | Keys of skills of this bundle. |
 | `delegates` | Keys of agents **of this bundle** it may hand work to. Cycles block. Agents elsewhere: `teams-and-a2a.md`. |
 | `limits` | `monthly_<cur>`, `run_<cur>` in the billing currency, and `tasks` (a cap on how many tasks it starts: `per`, `max`, `period`, `plan`, `message`); overrides `defaults.limits`. Details: `format.md`. |

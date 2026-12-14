@@ -179,7 +179,7 @@ Show the user the discovered tool names: they need them for `allowed_tools`.
 ```json
 {"type": "connection", "name": "<connection id>", "settings": {"allowed_tools": ["list_issues", "create_issue"]}}
 ```
-- **Entry type** is always `connection`, for both kinds; the old `mcp` / `openapi` types are refused.
+- **Entry type** is always `connection`, for both kinds.
 - **`allowed_tools`:**
   - omitted or `null` = **all** tools; `[]` = **none**; otherwise a list of raw tool names.
   - Items may also be `{"tool_name": "create_issue", "requires_user_confirmation": true}`, which turns into an approval for that tool.
