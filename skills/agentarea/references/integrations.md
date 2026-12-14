@@ -1,25 +1,72 @@
-# Integrations: MCP servers, APIs, skills, secrets, files
+# Integrations: connections, skills, secrets, files, clients
 
 ## Prefer what exists
-Before connecting anything new, check `mcp_servers_list` (instances already configured — look at verification status), `openapi_connections_list`, `skills_list`, and the public spec catalog (`mcp_servers_list_specs(search=…)`). Reusing a verified instance avoids duplicate credentials.
 
-## MCP servers
-Everything about connecting, configuring, verifying and attaching MCP servers — with exact argument shapes for remote/OAuth, API-key, npx/uvx and docker servers, and how to fix failed verifications — is in `mcp.md`. Read it before creating any MCP spec or instance.
+Before connecting anything new, check:
+- `connections_list`: the MCP servers and APIs already configured. For MCP, look at the verification status.
+- `skills_list`
+- the spec catalog: `mcp_servers_list_specs(search=…)`
 
-## OpenAPI connections
-Turn any HTTP API with an OpenAPI spec into agent tools: `openapi_connections_create(name, base_url, spec_url | spec_content_json, auth_config_id?, custom_headers_json?, url_variables_json?)` → `openapi_connections_discover_tools` → attach as `{"type": "openapi", "settings": {"openapi_connection_id": "<id>"}}`. Several arguments are JSON strings.
+Reusing a verified connection avoids duplicate credentials. `tools_search(query)` finds a tool across every connection that is ready to use.
+
+## Connections (MCP servers and APIs)
+
+Read `connections.md` before creating anything. It covers:
+- exact argument shapes for remote/OAuth, API-key, npx/uvx and docker MCP servers, and for OpenAPI APIs;
+- credentials;
+- discovering tools and checking that it succeeded;
+- fixing failed verifications;
+- attaching to agents, projects and clients.
 
 ## Skills
-- Import from GitHub: `skills_import_from_github(github_url)` — a URL to a repo or a folder (`…/tree/main/skills/<name>`). If the repo has several skills you'll get candidates; pick with `skill_name` or `import_all=true`. Limits: ~25 MB repo, 200 files / 10 MB per skill.
-- Create inline: `skills_create(files={"SKILL.md": "...", "references/x.md": "..."})`.
-- The skill's description decides whether an agent ever activates it — make it specific about when to use it.
+
+A skill is a folder with `SKILL.md` and optional helper files. An agent sees each skill's name and description and activates it when relevant, so the description decides whether the skill is ever used. Make the description specific about when to use it.
+
+**Ways to create one:**
+- **From GitHub:** `skills_import_from_github(github_url)`, where the URL is a repo, a folder (`…/tree/main/skills/<name>`) or a `SKILL.md` blob. When the URL holds several skills you get candidates back; pick one with `skill_name` or set `import_all=true` (at most 10).
+- **Inline:** `skills_create(files={"SKILL.md": "...", "references/x.md": "..."})`. Limits: at most 200 files, 5 MB total. For binary helpers, use `skills_create_from_archive(zip_base64)`.
+
+**Ways to edit one:**
+- `skills_edit_content(skill_id, files)` replaces the package: it overwrites files by path and deletes files that are not in the new map.
+- `skills_edit_metadata` changes only the name and description.
+
+**Where a skill takes effect:** on an agent (web app or REST `skill_ids`), on a project (`projects_add_skill`), or on a client (`clients_add_skill`, privileged).
 
 ## Secrets
-- `secrets_list` shows names only. `secrets_create(name, value)` is admin-only and the value passes through the chat — prefer that the user creates it in the web app. Workspace secrets are referenced by id from provider configs, webhooks and MCP OAuth app credentials — but **not** from MCP instance specs: MCP credentials go into the instance itself and are stored as secrets automatically (`mcp.md` §3).
-- Never echo secret values back, never put them in agent instructions or run descriptions.
+
+- `secrets_list` shows names only.
+- `secrets_create(name, value)` is admin-only, and the value passes through the chat. Prefer that the user creates the secret in the web app.
+- Names are 2-64 characters: lowercase letters, digits, `-` and `_`.
+- **Where workspace secrets are referenced by id:**
+  - stream source credentials (`{"secret_id": …}`)
+  - provider configs
+  - MCP OAuth app credentials
+- **Where they are not referenced:** an MCP connection's `json_spec`. Its values are moved to the secret store automatically (`connections.md` §3).
+- Never echo secret values back, and never put them in agent instructions, run descriptions or stream processor code.
 
 ## Workspace files
-Shared files agents can read/write. `workspace_files_list`, `workspace_files_get_url` (temporary download link), `workspace_files_upload_urls` (newer; returns upload URLs) and `workspace_files_delete`. For folders, the CLI is easier: `agentarea files sync <dir> [prefix] --workspace <slug>`.
+
+Shared storage that agents and people read and write.
+
+- `workspace_files_list(prefix?)` lists files.
+- `workspace_files_read(path)` reads UTF-8 text up to 512 KB.
+- `workspace_files_get_url(path)` gives a download link. It needs this connection's bearer token, so a plain web fetch fails.
+- `workspace_files_upload_urls(files[{path, sha256, content_type?}])` returns presigned PUT URLs, at most 100 per call.
+- `workspace_files_delete(path)` moves the file to `.trash/`, where it can be restored.
+- For whole folders the CLI is better, since it hashes locally and keeps URLs out of the chat: `agentarea files sync <dir> [prefix] --workspace <slug>`.
+
+A run's own published files are a different thing: `runs_list_artifacts(run_id)` gives short-lived download URLs for them.
 
 ## Clients (exposing AgentArea to outside harnesses)
-A client is a governed bundle of MCP instances, platform toolsets and skills behind one endpoint (`<API>/mcp/clients/<id>`) — how a team gives Claude Code / Codex exactly the tools it should have. Attaching things widens what that outside harness can do, so confirm with the user. Tools from attached instances appear as `<prefix>__<tool>`.
+
+A client is one governed endpoint (`<API>/mcp/clients/<id>`) that serves exactly what is attached to it:
+- connections (`clients_add_connection`, with optional `namespace_prefix` and `allowed_tools`);
+- platform toolsets (`clients_add_platform_toolset`, e.g. `agentarea/runs`, minus `disabled_methods`);
+- skills (`clients_add_skill`, served through an `activate_skill` tool).
+
+This is how a team gives Claude Code or Codex exactly the tools it should have. Attaching widens what that outside harness can do, so it is privileged: confirm with the user. Tools from attached connections appear as `<prefix>__<tool>`.
+
+**Running an agent on a CLI subscription.** A client of kind codex or claude can also execute an agent's tasks on that CLI's subscription:
+- `agents_create` / `agents_update` with `client_id`;
+- the runner itself: `agentarea runner register --key …`, then `agentarea runner codex|claude`;
+- `clients_update` sets that runner's `default_model`, `allow_domains` (the hosts its sandbox may reach) and `sandbox`. `sandbox=false` runs commands unconfined on the runner's machine, so confirm that one.

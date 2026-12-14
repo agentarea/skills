@@ -5,8 +5,8 @@ An invented example: the bundle for a small bicycle repair shop's workspace. Cop
 ## Layout
 
 ```
-agentarea.yaml        name, setup, defaults, which files belong to the bundle
-connections/mcp/      helpdesk.yaml: existing: true, already connected in the workspace; the bundle never changes it
+agentarea.yaml        name, schema_version: 2, setup, defaults, which files belong to the bundle
+connections/mcp/      helpdesk.yaml: kind: mcp, existing: true, already connected in the workspace; the bundle never changes it
 support/              agents/intake.md, agents/parts.md, policies/customer-replies-approval.yaml
 chief/                agents/lead.md, schedules/friday-report.md
 ```

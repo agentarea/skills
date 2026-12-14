@@ -5,15 +5,15 @@
     "url": "https://agentarea.ai"
   },
   "metadata": {
-    "description": "Use AgentArea from Claude Code: the AgentArea MCP server plus a skill that teaches Claude how to work with your workspace."
+    "description": "Use AgentArea from Claude Code: the AgentArea MCP server plus skills that teach Claude how to work with your workspace."
   },
   "plugins": [
     {
       "name": "agentarea",
       "source": "./",
       "strict": false,
-      "description": "AgentArea cloud (agentarea.ai): MCP server + the agentarea skill.",
-      "version": "0.1.0",
+      "description": "AgentArea cloud (agentarea.ai): MCP server + skills for operating a workspace, event streams, building agent setups and bundle folders.",
+      "version": "0.2.0",
       "homepage": "https://agentarea.ai",
       "repository": "https://github.com/agentarea/skills",
       "license": "Apache-2.0",
@@ -21,10 +21,13 @@
         "agentarea",
         "agents",
         "mcp",
-        "governance"
+        "governance",
+        "streams",
+        "webhooks"
       ],
       "skills": [
         "./skills/agentarea",
+        "./skills/agentarea-streams",
         "./skills/agentarea-builder",
         "./skills/agentarea-bundle"
       ],

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: github-pr-trigger
+expected_outcome: |
+  Proposes a stream with a github webhook source (secret by reference), tells the user to register the URL and secret in GitHub themselves, a stream trigger filtered to pull_request.opened with task text, created disabled or tested by a replayed/real event before relying on it, and stops for approval before any write.

@@ -7,7 +7,7 @@ description: Turn a need ("I want an agent that monitors tenders", "set up a sup
 
 Someone describes a job; you hand back a working setup on AgentArea. The value you add is **assembling, not inventing**: AgentArea already has thousands of MCP servers, skills, ready-made bundles and preset agents, and the user's workspace may already have half of what's needed connected. A proposal that says "take this preset, this connector you already have, and this catalog skill" is worth far more than a hand-written agent with tools that don't exist.
 
-For how to operate the platform — exact tool arguments, MCP spec vs instance, verification, triggers, policies — use the `agentarea` skill (its `references/` folder). This skill decides *what* to build; that one knows *how* each call works.
+For how to operate the platform — exact tool arguments, connections (MCP servers and APIs), verification, triggers, policies — use the `agentarea` skill (its `references/` folder); for event-driven setups (webhooks, bots, mail, feeds) the `agentarea-streams` skill. This skill decides *what* to build; those know *how* each call works.
 
 ## 1. Understand the job
 
@@ -23,7 +23,7 @@ For anything else (keywords, thresholds, tone), pick a sensible default, say wha
 
 Look before proposing. Go from closest to farthest, because closer pieces are cheaper (already paid for, already authorized, already verified):
 
-1. **The workspace** (needs the AgentArea MCP connection): `network_get_topology` or `agents_list` + `mcp_servers_list` (note verification status) + `skills_list` + `openapi_connections_list`. An existing agent that does 80% of the job may just need one more tool; a verified Telegram or Gmail instance means delivery is solved.
+1. **The workspace** (needs the AgentArea MCP connection): `network_get_topology` or `agents_list` + `connections_list` (MCP servers and APIs; note each MCP connection's verification status) + `skills_list` + `streams_list` + `task_definitions_list`. An existing agent that does 80% of the job may just need one more tool; a verified Gmail connection or an existing Telegram stream means delivery is solved.
 2. **Ready-made examples in the catalog** — bundles and preset agents. A bundle is a whole working setup (agents + connectors + skills + schedules); even when none fits exactly, the closest one shows the right *shape* and gives you an instruction to adapt.
 3. **Capabilities in the catalog** — MCP servers and skills for each piece of the job.
 4. **Built-in toolsets** — always available, no setup:
@@ -38,7 +38,7 @@ Look before proposing. Go from closest to farthest, because closer pieces are ch
 
 Plus `{"type": "agent"}` — another agent as a tool, the building block for teams (see `references/company.md`).
 
-5. **Event sources** — how work *arrives*, not what the agent can call. `streams_list_source_types` lists them: RSS/Atom feeds, an IMAP mailbox, a Telegram bot, webhooks, and more. A stream source plus a stream trigger (optionally batched, e.g. once a day) often beats an agent that polls a website on a cron: many registries and sites offer RSS for a saved search, a mailbox can be watched instead of scraped, a form can post to a webhook. Check this before falling back to reading pages.
+5. **Event sources** — how work *arrives*, not what the agent can call. `streams_list_source_types` lists them: RSS/Atom feeds, an IMAP mailbox, a Telegram bot, webhooks, and more. A stream source plus a stream trigger (optionally batched, e.g. once a day) often beats an agent that polls a website on a cron: many registries and sites offer RSS for a saved search, a mailbox can be watched instead of scraped, a form can post to a webhook, and `mcp_tool` turns any read-only tool of a connected MCP server into a feed of new items. Check this before falling back to reading pages; the `agentarea-streams` skill has the patterns and setup.
 
 ### Searching the catalog
 
@@ -52,7 +52,7 @@ python3 <this-skill>/scripts/catalog_search.py skills pdf extract table
 
 Kinds: `bundles`, `agents`, `mcp`, `skills`, `all`. Search with several English synonyms plus the user's own words — catalog entries are mostly in English, and "tender" alone misses "procurement" and "RFP". Run a separate search per capability (source, processing, delivery) rather than one query for the whole job. `--market <code>` drops servers published only for other markets.
 
-Then check how the workspace can install what you found: `mcp_servers_list_specs(search="<name>")` returns the catalog spec ready to instantiate. If the script's server isn't there, it can still be added (from the web app's Explore → Connections, or by creating a spec as the `agentarea` skill's `references/mcp.md` describes) — say which.
+Then check how the workspace can install what you found: `mcp_servers_list_specs(search="<name>")` returns the catalog spec ready to connect. If the script's server isn't there, it can still be added (from the web app's Explore → Connections, or by creating a spec as the `agentarea` skill's `references/connections.md` describes) — say which.
 
 No shell available? Use `mcp_servers_list_specs(search=…)` and `skills_list`, and point the user to Explore in the web app for bundles.
 
@@ -75,7 +75,7 @@ Show one proposal per agent, compact enough to read in a minute. Mark where each
 |---|---|---|
 | Find new notices | <connector or fallback> | catalog / built-in / ⚠️ gap |
 | Remember what was already sent | agentarea/files | built-in |
-| Deliver | Telegram (instance "ops-bot") | ✅ already connected |
+| Deliver | Telegram (stream "ops-bot") | ✅ already connected |
 | Schedule | cron weekdays 09:00 in the user's timezone | trigger, created disabled |
 | Guardrails | read-only; never submits anything | policy |
 
@@ -101,7 +101,7 @@ Only after the user agrees, and in the workspace they confirmed (on an account-w
 
 For the MCP route, follow the `agentarea` skill for each call. The order that avoids half-built setups:
 
-1. Connectors: reuse existing instances; create new ones, and **verify** each — an unverified instance gives the agent no tools at all. OAuth and secrets go through the web app, not the chat.
+1. Connections: reuse existing ones; create new ones, and run `connections_discover_tools` on each and check it succeeded — an MCP connection that hasn't verified gives the agent no tools at all. OAuth and secrets go through the web app, not the chat.
 2. Skills: import or create, so their ids exist.
 3. Agents: create with the full `tools` list and instruction (for a team, specialists before the coordinator that references them).
 4. Triggers: create **disabled**.
