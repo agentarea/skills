@@ -50,7 +50,7 @@ agentarea deploy . --workspace <slug> --plan-json    # the plan as JSON; exit 1 
 ```
 Check, in order: the first line (does it **create** a bundle or **update** the one you expect? an update names the last deployer and the git remote@commit), the agents table (columns `agent, skills, connections, delegates, approvals`; `+`/`-` mark changes), every object's status (`Create`, `Update`, `Unchanged`, `Orphaned`, `Not applied (changes are not deployed yet)`, `Already exists`, `Unsupported`), and the issues. `ignored` is a WARN issue for a file no include selects, not a status. A blocking issue stops the deploy; fix the file and run it again. Show the user the plan in plain words.
 
-**4. Deploy on the user's yes:** `agentarea deploy . --workspace <slug>` (add `--set key=value` for setup values; `--yes` only when the user already approved this exact plan). The install carries out exactly the plan shown. Commit `.agentarea/deployments.json` with the folder so the next deploy updates the same install; `--into <name or id>` or `AGENTAREA_BUNDLE_ID` picks another install. A v1 folder is converted in memory with a note; `agentarea convert <dir|file>` rewrites it on disk.
+**4. Deploy on the user's yes:** `agentarea deploy . --workspace <slug>` (add `--set key=value` for setup values; `--yes` only when the user already approved this exact plan). The install carries out exactly the plan shown. Commit `.agentarea/deployments.json` with the folder so the next deploy updates the same install; `--into <name or id>` or `AGENTAREA_BUNDLE_ID` picks another install.
 
 **5. Verify.** Every linked or created MCP connection has a **succeeded** verification and a non-empty tool list (`connections_get`; `connections_discover_tools` re-reads it). An unverified instance gives its agents no tools at all, silently. Then spot-check one agent's tools and its effective policy.
 
@@ -66,7 +66,7 @@ A sentence in a prompt is a request; a policy is enforced. For every write an ag
 - **approval**: `effect: approval` on anything customers or the public see (send, publish, reply), with `approvers:` when it must be a specific person;
 - **money**: `limits` (monthly and per run) in `defaults` and tighter per agent; `limits.tasks` caps how many tasks an agent starts. Set the monthly cap before any schedule is enabled, because every firing is a paid run.
 
-Target connection tools (MCP and API alike) as `tool:conn:<connection name or id>:<glob>`; `tool:mcp:` and `tool:openapi:` are refused. Copy tool names from the verified connection; a policy on a name the server doesn't have never fires. Then read the approvals column of the plan to confirm the rule landed on the agent you meant.
+Target connection tools (MCP and API alike) as `tool:conn:<connection name or id>:<glob>`. Copy tool names from the verified connection; a policy on a name the server doesn't have never fires. Then read the approvals column of the plan to confirm the rule landed on the agent you meant.
 
 ## Teams and other workspaces
 
@@ -75,7 +75,6 @@ Inside the bundle, a coordinator lists specialists under `delegates:`. Agents in
 ## Gotchas learned the hard way
 
 - **Deploy never writes an `existing: true` connection.** Create it and finish its sign-in (OAuth, key) in the workspace first; the plan blocks if the name matches none or several. Every connection file needs `kind: mcp` or `kind: openapi`.
-- **v1 fields in a v2 folder are refused:** `mcp:`/`openapi:` sections, an agent's `mcp`/`openapi`, `tool:mcp:` targets. Run `agentarea convert`.
 - **Unverified MCP connection = agent with no tools.** No error; the agent just can't do the job. Verify after every deploy that touches connections.
 - **Deleting a file deletes nothing.** The object turns `orphaned` and keeps running (a schedule keeps firing if enabled). Disable or archive it by hand, and say so.
 - **Renaming = `renamed_from`.** A changed `name` alone creates a second agent next to the old one.
@@ -86,7 +85,6 @@ Inside the bundle, a coordinator lists specialists under `delegates:`. Agents in
 - **Currency:** `limits` keys use the workspace's billing currency (`monthly_eur`, …); a wrong one blocks the plan.
 - **A copied folder with `.agentarea/`** deploys into the original bundle. Read the plan's first line.
 - **"A deploy of this bundle is running"** is a refusal, not a failure: wait and run it again. Nothing was deployed.
-- **A one-agent `agent.yaml`** (the old layout) still deploys with a deprecation warning; move it to `agentarea.yaml`.
 
 ## Act carefully
 
@@ -97,7 +95,7 @@ Inside the bundle, a coordinator lists specialists under `delegates:`. Agents in
 
 ## Reference files
 
-- `references/format.md`: `agentarea.yaml`, include globs and inline objects, v1 to v2 conversion, connections (`kind`, `existing`, catalog, bindings), skills, policies, limits, schedules, tasks, streams, channels, renames, which install a deploy updates, redeploy behaviour, organization folders.
+- `references/format.md`: `agentarea.yaml`, include globs and inline objects, connections (`kind`, `existing`, catalog, bindings), skills, policies, limits, schedules, tasks, streams, channels, renames, which install a deploy updates, redeploy behaviour, organization folders.
 - `references/agents.md`: every agent front matter field, toolset settings, `client:` runners (`agentarea runner register`, `agentarea runner codex|claude`), and how to write the instruction body.
 - `references/teams-and-a2a.md`: delegates inside a bundle; A2A delegates across workspaces and the linking script.
 - `references/example/`: the complete minimal example bundle.

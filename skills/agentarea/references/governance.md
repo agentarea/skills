@@ -15,7 +15,7 @@ A policy rule = **subject** (workspace, agent, or user) + **target** + **effect*
 
 - Layers merge workspace → agent → user → task and can only **tighten**; a lower layer cannot grant what a higher one denies.
 - Rules the engine cannot enforce are rejected when written. A `condition` (CEL) is not evaluated yet, so a rule that sets one is rejected; `subject_type: group` is rejected too.
-- Target kinds: `tool`, `mcp`, `model`, `skill`, `collection`, `spend`, `service`, `tokens`, `execution`, `content`. A connection's tools are addressed as `tool:conn:<connection>:<tool glob>`; the older `tool:mcp:<server>:…` and `tool:openapi:…` forms are refused.
+- Target kinds: `tool`, `mcp`, `model`, `skill`, `collection`, `spend`, `service`, `tokens`, `execution`, `content`. A connection's tools are addressed as `tool:conn:<connection>:<tool glob>`.
 - Before and after writing a rule, check `policies_preview_effective_policy(agent_id)` to confirm the effect — this is how you show the user what will actually apply.
 - For a live run, `policies_get_run_policy(run_id)` shows the resolved policy.
 

@@ -42,16 +42,6 @@ Keys allowed at the top: `name`, `schema_version`, `display_name`, `description`
 
 Kinds and file types: agents, schedules and tasks are Markdown with YAML front matter (body = prompt). Connections, policies, channels, streams and projects are YAML. A skill is a directory with `SKILL.md`. An object's key is the `name` inside the file (`[a-zA-Z][a-zA-Z0-9_-]*`), not the file name; a mismatch only warns.
 
-## Bundle v1 and conversion
-
-`schema_version: 1` is v1: separate `mcp:` and `openapi:` sections, agent fields `mcp` / `openapi`, policy targets `tool:mcp:` / `tool:openapi:`. The platform refuses it with a pointer to the CLI.
-
-- `agentarea deploy` converts a v1 folder **in memory** before sending it and prints a note naming the converted files; disk is untouched.
-- `agentarea convert <dir|file>` rewrites it on disk, for a v1 folder or a v1 bundle file (`schema_version: "0.1.0"`). Commit the result.
-- Conversion adds `kind` to each connection, merges the two sections (and an agent's or project's two lists) into `connections`, rewrites policy targets to `tool:conn:`, and sets `schema_version: 2`. It stops with a message when the two kinds share a key (rename one with `renamed_from`) or when the old includes cannot be merged into one section that selects the same files (put each kind's files in its own folder).
-- A folder marked `schema_version: 2` that still uses a v1 field is refused, not converted: `mcp:` section, agent field `mcp` / `openapi` ("unknown agent field"), `tool:mcp:` or `tool:openapi:` target.
-- The old one-agent layout (`agent.yaml` alone) still deploys, with a warning that it will stop being read; `agentarea init` scaffolds the current layout.
-
 ## Connections
 
 MCP servers and API connections are one `connections` section. Every file (or inline object) needs `kind: mcp` or `kind: openapi`; both kinds share **one key namespace**, so an MCP server and an API connection cannot have the same `name`. Agents and projects list them in one `connections: [key, …]` field. The folder layout under `connections/` is free (`connections/mcp/`, `connections/openapi/`, or per-function folders); the include globs decide.
@@ -118,7 +108,7 @@ Fields: `name`, `subject`, `target`, `effect`, `message`, `approvers`, `params` 
 - A bundle policy only **tightens**, and only for the bundle's agents. `effect: allow` and `subject: workspace` are refused here. Rules for every agent in the workspace go under `workspace: {policies: …}`: no `subject`, `allow` is possible, an extra `billing_currency` (three capital letters; must be the workspace's billing currency when the policy caps spend), and only a workspace admin can deploy them.
 - A subject list of several (or `"*"`) becomes one policy per agent, keyed `<name>-<agent>`.
 - `approvers: [person@example.com, "user:<id>"]` on an `approval` policy names who approves; each must be a member of the target workspace or the plan blocks. Without it, anyone who may act on the run approves. Not together with `params.approvers`.
-- **Connection tool targets** are `tool:conn:<connection name or id>:<tool glob>`, for MCP servers and API connections alike (fnmatch globs: `create_*`, `*`). `tool:mcp:…` and `tool:openapi:…` are refused. Other forms: `tool:agent:<id>` (a delegate), `tool:a2a:<address>`. The connection **name** can deny or require approval, never allow; allowing is a workspace policy that names the connection by **id**. The `agentarea` skill's `references/governance.md` covers effects and enforcement.
+- **Connection tool targets** are `tool:conn:<connection name or id>:<tool glob>`, for MCP servers and API connections alike (fnmatch globs: `create_*`, `*`). Other forms: `tool:agent:<id>` (a delegate), `tool:a2a:<address>`. The connection **name** can deny or require approval, never allow; allowing is a workspace policy that names the connection by **id**. The `agentarea` skill's `references/governance.md` covers effects and enforcement.
 - The plan prints each agent's approvals in its row. Read it to confirm the rule landed on the agent you meant.
 
 ## Schedules and saved tasks
