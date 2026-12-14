@@ -44,13 +44,12 @@ Kinds and file types: agents, schedules and tasks are Markdown with YAML front m
 
 ## Bundle v1 and conversion
 
-`schema_version: 1` is v1: separate `mcp:` and `openapi:` sections, agent fields `mcp` / `openapi`, policy targets `tool:mcp:` / `tool:openapi:`. The platform refuses it with a pointer to the CLI.
+`schema_version: 1` is v1: separate `mcp:` and `openapi:` sections, agent fields `mcp` / `openapi`, policy targets `tool:mcp:` / `tool:openapi:`. Neither the platform nor `agentarea deploy` accepts it; deploy stops and names the command that converts it.
 
-- `agentarea deploy` converts a v1 folder **in memory** before sending it and prints a note naming the converted files; disk is untouched.
-- `agentarea convert <dir|file>` rewrites it on disk, for a v1 folder or a v1 bundle file (`schema_version: "0.1.0"`). Commit the result.
+- `agentarea convert <dir|file>` is the one migration path: it rewrites the folder on disk, for a v1 folder or a v1 bundle file (`schema_version: "0.1.0"`). Commit the result.
 - Conversion adds `kind` to each connection, merges the two sections (and an agent's or project's two lists) into `connections`, rewrites policy targets to `tool:conn:`, and sets `schema_version: 2`. It stops with a message when the two kinds share a key (rename one with `renamed_from`) or when the old includes cannot be merged into one section that selects the same files (put each kind's files in its own folder).
 - A folder marked `schema_version: 2` that still uses a v1 field is refused, not converted: `mcp:` section, agent field `mcp` / `openapi` ("unknown agent field"), `tool:mcp:` or `tool:openapi:` target.
-- The old one-agent layout (`agent.yaml` alone) still deploys, with a warning that it will stop being read; `agentarea init` scaffolds the current layout.
+- The old one-agent layout (`agent.yaml` alone) is no longer read. Move the agent into the current layout: `agentarea init` scaffolds `agentarea.yaml`, and the agent becomes a Markdown file under `agents/`.
 
 ## Connections
 

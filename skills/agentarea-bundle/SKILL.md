@@ -50,7 +50,7 @@ agentarea deploy . --workspace <slug> --plan-json    # the plan as JSON; exit 1 
 ```
 Check, in order: the first line (does it **create** a bundle or **update** the one you expect? an update names the last deployer and the git remote@commit), the agents table (columns `agent, skills, connections, delegates, approvals`; `+`/`-` mark changes), every object's status (`Create`, `Update`, `Unchanged`, `Orphaned`, `Not applied (changes are not deployed yet)`, `Already exists`, `Unsupported`), and the issues. `ignored` is a WARN issue for a file no include selects, not a status. A blocking issue stops the deploy; fix the file and run it again. Show the user the plan in plain words.
 
-**4. Deploy on the user's yes:** `agentarea deploy . --workspace <slug>` (add `--set key=value` for setup values; `--yes` only when the user already approved this exact plan). The install carries out exactly the plan shown. Commit `.agentarea/deployments.json` with the folder so the next deploy updates the same install; `--into <name or id>` or `AGENTAREA_BUNDLE_ID` picks another install. A v1 folder is converted in memory with a note; `agentarea convert <dir|file>` rewrites it on disk.
+**4. Deploy on the user's yes:** `agentarea deploy . --workspace <slug>` (add `--set key=value` for setup values; `--yes` only when the user already approved this exact plan). The install carries out exactly the plan shown. Commit `.agentarea/deployments.json` with the folder so the next deploy updates the same install; `--into <name or id>` or `AGENTAREA_BUNDLE_ID` picks another install. A v1 folder is refused; `agentarea convert <dir|file>` rewrites it on disk as v2, then commit and deploy.
 
 **5. Verify.** Every linked or created MCP connection has a **succeeded** verification and a non-empty tool list (`connections_get`; `connections_discover_tools` re-reads it). An unverified instance gives its agents no tools at all, silently. Then spot-check one agent's tools and its effective policy.
 
@@ -86,7 +86,7 @@ Inside the bundle, a coordinator lists specialists under `delegates:`. Agents in
 - **Currency:** `limits` keys use the workspace's billing currency (`monthly_eur`, …); a wrong one blocks the plan.
 - **A copied folder with `.agentarea/`** deploys into the original bundle. Read the plan's first line.
 - **"A deploy of this bundle is running"** is a refusal, not a failure: wait and run it again. Nothing was deployed.
-- **A one-agent `agent.yaml`** (the old layout) still deploys with a deprecation warning; move it to `agentarea.yaml`.
+- **A one-agent `agent.yaml`** (the old layout) is no longer read; move it to `agentarea.yaml` and an agent `.md` file.
 
 ## Act carefully
 

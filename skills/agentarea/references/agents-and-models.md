@@ -40,7 +40,7 @@ Specific beats long.
 ```
 
 **Connection entries:**
-- A connection entry is an MCP server or an API connection, named by its **connection id**. `type: "mcp"` / `type: "openapi"` with a connection id are also accepted.
+- A connection entry is an MCP server or an API connection, named by its **connection id**. The type is always `connection`; the kind comes from the connection itself. The old `mcp` / `openapi` types are refused.
 - `allowed_tools`: omitted or `null` = all tools, `[]` = **none**, or a list of raw tool names. Items may be `{"tool_name": …, "requires_user_confirmation": true}`.
 - Restrict `allowed_tools` to what the job needs.
 - An MCP connection must have a **successful** verification. Otherwise the agent silently gets none of its tools (see `connections.md`).
