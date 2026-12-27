@@ -67,6 +67,24 @@ Write it like onboarding a new hire who will never ask a follow-up question. Wha
 7. **When data is missing, say so.** "If it's not in the sources, write 'not found'; never guess a number, date or price."
 8. **Output.** Where it goes (final answer, a note, a chat), format and length. For group chats: a hard cap (≤4 lines), detail in the final answer.
 
-Keep it under ~5,000 characters. Facts that several agents share (a map of repositories, a report template, a price list) belong in a skill under `shared/skills/`, not pasted into five prompts.
+Keep it under ~5,000 characters.
+
+## What goes where
+
+| Kind of text | Where | Why |
+|---|---|---|
+| Role, audience, this agent's own rules that hold in **every** run | the agent's instruction | the agent always sees it; a skill it must always open is not a choice |
+| What **every agent** of the project must know: who the organization is, how it works, which file holds what | the project's `instructions`, shown as `AGENTS.md` | put into the prompt of each run in the project, after the agent's role; written once |
+| **How** to do one kind of work: steps, checks, output format | a skill | opened only when the task needs it |
+| **Facts**: prices, product, customers, channels, contacts, ids, account lists | the workspace's files, e.g. `context/` | one place to change; a copy in a skill or prompt goes stale unnoticed |
+| What to get this time, why, and when it counts as done | the saved task or schedule | changes per job |
+| What is forbidden or needs approval | a policy | enforced, not requested |
+
+- **Facts.** Give the agent the `agentarea/context` toolset (`list_org_files`, `read_org_file`, `save_org_files`), keep a short `context/index.md` that says which file holds what, and add one line to the instruction: "facts about the organization are in the workspace's files, start with `context/index.md`; never quote a price or an id from memory". The files are not put into the prompt by themselves. A skill may name a file (`context/product.md`), never repeat its content.
+- **Nothing about the organization in an instruction**, not even one price or menu name. Two agents that share such a paragraph drift apart, and the agent cannot be reused. Keep `AGENTS.md` short: long or changing data goes to a file it names.
+- **Which `AGENTS.md` a run gets:** that of the project the run was started in, otherwise of the agent's own project, and of the projects above it. An agent that sits in two projects gets none unless the run names one, so put it in one.
+- **Agents that talk to outsiders** (a site chat, a support bot): `agentarea/context` reads every workspace file, sales lists and finances included. Don't give it to them; put what they may tell a customer into the `AGENTS.md` of their own project.
+- **Skills.** The agent sees each skill's name and description and opens the one it needs. Don't name the skill in the task or instruction: if the agent misses it, fix the description. One skill may name another when that is the next step of the same work ("run the text through `slopotron`").
+- **Test for a skill and an instruction:** could another company use it after replacing only the context? If not, a fact is still in it.
 
 Never put secrets, tokens or chat ids you would not publish into an instruction. Ids that are configuration (a chat id the bot posts to) are fine in a private bundle repo; keep them out of anything public.

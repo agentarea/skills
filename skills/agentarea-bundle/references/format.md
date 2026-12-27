@@ -90,6 +90,8 @@ sales/skills/lead-scoring/SKILL.md      # front matter: name (the key), optional
 sales/skills/lead-scoring/references/…  # every text file in the directory ships with the skill
 ```
 
+The front matter `description` is what the agent chooses by: say what the skill does **and when to open it** ("Use when an estimate failed, came out wrong, or the customer got no answer"). A skill holds how to do the work, not facts about the business; those go to the workspace's files (`agents.md`, "What goes where").
+
 A skill directory inside another skill directory is an error. Selected with `skills: {include: ./*/skills/*/}`. A skill can also be inline: `source_type` (`content`, `files`, `github`) with `content`, `files` (path -> text) or `source_url` (for `github`). A GitHub skill is not re-imported on redeploy (the plan says `changes_not_applied`).
 
 ## Policies
@@ -129,6 +131,16 @@ Monday pipeline review: deals with no movement for 7+ days, one line each, and w
 - Exactly one of `cron` or `on`. `on: {stream: <stream key or workspace stream name>, filter: {…}, conditions: {…}}` runs on stream events; what a stream, filter and conditions mean is in the `agentarea-streams` skill. A schedule cannot switch between `cron` and `on`, or move to another stream, on redeploy: give it a new key.
 - Leaving `enabled` out also installs it disabled. Write `enabled: false` anyway so a reader sees the decision.
 - A saved task (`tasks/*.md`): `name`, `display_name`, `agent`, optional `parameters`, body = prompt. Deploy saves it, never runs it. Good for a report you also want to run by hand.
+
+## Workspace files
+
+`agentarea deploy` does not upload workspace files. Keep their source in the folder (`context/*.md`) and send them separately, before the deploy that refers to them:
+
+```bash
+agentarea files sync context context --workspace <slug>   # sends only changed files; overwrites edits made in the workspace
+```
+
+The dry run warns `ignored` for files no include selects; for `context/` that is expected.
 
 ## Streams, channels, projects
 

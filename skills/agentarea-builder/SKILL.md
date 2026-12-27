@@ -85,6 +85,8 @@ Cost: one run per firing on the workspace balance
 Later: <the natural next agent, if the job grows>
 ```
 
+Say where the facts will live (prices, product, customers, contacts): workspace files the agent reads, not its instruction or a skill. List the ones you need from the user.
+
 Include the instruction you would give the agent (a short draft is fine — role, inputs, output format, what to do when stuck, what never to do). List everything the user must provide — keys, OAuth sign-ins, vendor accounts — so nothing surprises them during the build.
 
 If the job is really several jobs with different inputs, cadences or permissions, propose a small team instead of one overloaded agent — read `references/company.md`.

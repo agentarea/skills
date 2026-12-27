@@ -20,6 +20,8 @@ acme/
 ├── connections/
 │   ├── mcp/crm.yaml          kind: mcp, name, existing: true  (connected in the workspace already)
 │   └── openapi/…             kind: openapi
+├── context/                  facts: product, prices, customers, ids; synced to the workspace's files, not deployed
+│   └── index.md              which file holds what
 ├── shared/skills/<skill>/    used by two or more functions
 ├── sales/
 │   ├── agents/pipeline.md    front matter = config, body = instruction
@@ -41,7 +43,7 @@ With includes like `agents: {include: ./*/agents/*.md}` and `connections: {inclu
 - `secrets_list` (names only), `streams_list`, `members_list` (approvers must be members), `policies_preview_effective_policy`.
 For an existing bundle, read `agentarea.yaml`, the README and the files you will touch first.
 
-**2. Write the folder.** Agents per `references/agents.md`. Every schedule and channel `enabled: false`. Secrets only as `${secret.<name>}` or `${setup.<key>}`, never values. Update the README / inventory in the same change.
+**2. Write the folder.** Agents per `references/agents.md`; its "What goes where" table decides what is an instruction, a skill, a context file, a task or a policy. In short: the instruction is the role, skills say how, the project's `AGENTS.md` and `context/` hold everything about the organization, and no task names the skill to use. Every schedule and channel `enabled: false`. Secrets only as `${secret.<name>}` or `${setup.<key>}`, never values. Update the README / inventory in the same change.
 
 **3. Dry run and read the plan:**
 ```bash
@@ -81,6 +83,7 @@ Inside the bundle, a coordinator lists specialists under `delegates:`. Agents in
 - **External harness runners** need their own harness login kept fresh on the machine that runs them; while no runner is online, runs wait.
 - **Messenger chats** (a Telegram bot): messages from one chat join one running task until it goes idle (about 30 minutes by default), then a new task starts. Design the agent for a conversation, not one message.
 - **Group chats:** instruct agents to post at most a few lines; the detail goes in the run's final answer.
+- **Prices or ids inside a skill go stale.** Nobody updates the copy, and the agent promises an old offer. Facts live in `context/` only; when you edit an existing bundle, move the ones you find and tell the user.
 - **No secrets in the folder,** not even in a private repo. Bot tokens, API keys and A2A keys live as workspace secrets; files reference them by name.
 - **Currency:** `limits` keys use the workspace's billing currency (`monthly_eur`, …); a wrong one blocks the plan.
 - **A copied folder with `.agentarea/`** deploys into the original bundle. Read the plan's first line.
