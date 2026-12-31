@@ -20,7 +20,9 @@ Read `connections.md` before creating anything. It covers:
 
 ## Skills
 
-A skill is a folder with `SKILL.md` and optional helper files. An agent sees each skill's name and description and activates it when relevant, so the description decides whether the skill is ever used. Make the description specific about when to use it.
+A skill is a folder with `SKILL.md` and optional helper files. An agent sees each skill's name and description and activates it when relevant, so the description decides whether the skill is ever used. Make the description specific about when to use it. If an agent misses a skill, fix the description; don't tell it the skill's name in every task.
+
+A skill holds how to do the work. Facts about the organization (prices, product, customers, ids) go to workspace files, and rules that hold in every run go to the agent's instruction.
 
 **Ways to create one:**
 - **From GitHub:** `skills_import_from_github(github_url)`, where the URL is a repo, a folder (`…/tree/main/skills/<name>`) or a `SKILL.md` blob. When the URL holds several skills you get candidates back; pick one with `skill_name` or set `import_all=true` (at most 10).
@@ -46,7 +48,7 @@ A skill is a folder with `SKILL.md` and optional helper files. An agent sees eac
 
 ## Workspace files
 
-Shared storage that agents and people read and write.
+Shared storage that agents and people read and write, and the place for facts about the organization. An agent reads it with the `agentarea/context` toolset; the files are not added to its prompt, so its instruction should say where to start, e.g. `context/index.md`.
 
 - `workspace_files_list(prefix?)` lists files.
 - `workspace_files_read(path)` reads UTF-8 text up to 512 KB.
