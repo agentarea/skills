@@ -134,13 +134,7 @@ Monday pipeline review: deals with no movement for 7+ days, one line each, and w
 
 ## Workspace files
 
-`agentarea deploy` does not upload workspace files. Keep their source in the folder (`context/*.md`) and send them separately, before the deploy that refers to them:
-
-```bash
-agentarea files sync context context --workspace <slug>   # sends only changed files; overwrites edits made in the workspace
-```
-
-The dry run warns `ignored` for files no include selects; for `context/` that is expected.
+`data: {include: ./data/**}` in `agentarea.yaml` brings starting files: `data/context/product.md` becomes `context/product.md` in the workspace. A deploy puts each file in place once. From then on people and agents edit it in the workspace, no deploy writes it again, and a path the workspace already holds is left as it is. So a fact that changed is edited in the workspace, not in the folder. Text files only.
 
 ## Streams, channels, projects
 

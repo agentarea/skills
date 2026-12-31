@@ -83,7 +83,17 @@ Keep it under ~5,000 characters.
 - **Facts.** Give the agent the `agentarea/context` toolset (`list_org_files`, `read_org_file`, `save_org_files`), keep a short `context/index.md` that says which file holds what, and add one line to the instruction: "facts about the organization are in the workspace's files, start with `context/index.md`; never quote a price or an id from memory". The files are not put into the prompt by themselves. A skill may name a file (`context/product.md`), never repeat its content.
 - **Nothing about the organization in an instruction**, not even one price or menu name. Two agents that share such a paragraph drift apart, and the agent cannot be reused. Keep `AGENTS.md` short: long or changing data goes to a file it names.
 - **Which `AGENTS.md` a run gets:** that of the project the run was started in, otherwise of the agent's own project, and of the projects above it. An agent that sits in two projects gets none unless the run names one, so put it in one.
-- **Agents that talk to outsiders** (a site chat, a support bot): `agentarea/context` reads every workspace file, sales lists and finances included. Don't give it to them; put what they may tell a customer into the `AGENTS.md` of their own project.
+- **Which files an agent reaches.** `agentarea/context` without `files` reaches every workspace file, sales lists and finances included. List what the agent needs: a path is one file or a folder with all in it, to read unless `access: write`.
+  ```yaml
+  toolsets:
+    - name: agentarea/context
+      files:
+        - context/
+        - path: reports/
+          access: write
+  ```
+  You can give only files you reach yourself. Files of a project still go into every task started in it.
+- **Agents that talk to outsiders** (a site chat, a support bot): give them only files written for customers, or no `agentarea/context` at all and the facts in the `AGENTS.md` of their own project.
 - **Skills.** The agent sees each skill's name and description and opens the one it needs. Don't name the skill in the task or instruction: if the agent misses it, fix the description. One skill may name another when that is the next step of the same work ("run the text through `slopotron`").
 - **Test for a skill and an instruction:** could another company use it after replacing only the context? If not, a fact is still in it.
 

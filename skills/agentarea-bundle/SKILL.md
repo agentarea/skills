@@ -20,7 +20,7 @@ acme/
 ├── connections/
 │   ├── mcp/crm.yaml          kind: mcp, name, existing: true  (connected in the workspace already)
 │   └── openapi/…             kind: openapi
-├── context/                  facts: product, prices, customers, ids; synced to the workspace's files, not deployed
+├── data/context/             facts: product, prices, customers, ids; put into the workspace's files once
 │   └── index.md              which file holds what
 ├── shared/skills/<skill>/    used by two or more functions
 ├── sales/
